@@ -210,9 +210,11 @@ class EmbodiedAgent:
 
     def _init_tools(self) -> None:
         cam = self.config.camera
-        # Allow camera if host is present, even without password (e.g. local RTSP)
-        if cam.host:
-            self._camera = CameraTool(cam.host, cam.username, cam.password, cam.port)
+        # Allow camera if host or explicit RTSP URL is present
+        if cam.host or cam.rtsp_url:
+            self._camera = CameraTool(
+                cam.host, cam.username, cam.password, cam.port, rtsp_url=cam.rtsp_url
+            )
 
         mob = self.config.mobility
         if mob.api_key and mob.device_id:

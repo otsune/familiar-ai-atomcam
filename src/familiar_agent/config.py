@@ -39,6 +39,9 @@ class CameraConfig:
             os.environ.get("CAMERA_ONVIF_PORT", os.environ.get("TAPO_ONVIF_PORT", "2020"))
         )
     )
+    rtsp_url: str = field(
+        default_factory=lambda: os.environ.get("CAMERA_RTSP_URL", "")
+    )
 
 
 @dataclass

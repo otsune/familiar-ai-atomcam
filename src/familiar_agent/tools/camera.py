@@ -18,11 +18,19 @@ CAPTURE_DIR = Path.home() / ".familiar_ai" / "captures"
 class CameraTool:
     """Controls a Tapo Wi-Fi PTZ camera via ONVIF + RTSP."""
 
-    def __init__(self, host: str, username: str, password: str, port: int = 2020):
+    def __init__(
+        self,
+        host: str,
+        username: str,
+        password: str,
+        port: int = 2020,
+        rtsp_url: str = "",
+    ):
         self.host = host
         self.username = username
         self.password = password
         self.port = port
+        self.rtsp_url = rtsp_url
         self._cam: Any = None
         self._ptz: Any = None
         self._profile_token: str | None = None
@@ -74,16 +82,17 @@ class CameraTool:
 
     async def capture(self) -> tuple[str | None, str | None]:
         """Capture image via RTSP. Returns (base64_jpeg, saved_path)."""
-        # Build auth string: "user:pass@" or "user@" or ""
-        if self.username and self.password:
-            auth = f"{self.username}:{self.password}@"
-        elif self.username:
-            auth = f"{self.username}@"
+        if self.rtsp_url:
+            stream_url = self.rtsp_url
         else:
-            auth = ""
-
-        # stream_url = f"rtsp://{self.username}:{self.password}@{self.host}:554/stream1"
-        stream_url = f"rtsp://{auth}{self.host}:554/stream1"
+            # Build auth string: "user:pass@" or "user@" or ""
+            if self.username and self.password:
+                auth = f"{self.username}:{self.password}@"
+            elif self.username:
+                auth = f"{self.username}@"
+            else:
+                auth = ""
+            stream_url = f"rtsp://{auth}{self.host}:554/stream1"
 
         # Sanitize URL for logging (hide password)
         log_url = stream_url
